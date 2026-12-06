@@ -1,0 +1,66 @@
+---
+import ArticleList from '../../components/ArticleList.astro';
+import { SITE } from '../../config';
+import { type Lang, langPaths } from '../../i18n/languages';
+import { t } from '../../i18n/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getArticles, getGenres, getMasterMaps } from '../../lib/articles';
+import { paths } from '../../lib/url';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const articles = await getArticles(lang);
+const { genres } = await getMasterMaps();
+const genreList = await getGenres();
+const genreCounts = new Map<string, number>();
+for (const a of articles) genreCounts.set(a.data.genre_id, (genreCounts.get(a.data.genre_id) ?? 0) + 1);
+---
+
+<BaseLayout lang={lang} title={SITE.title} description={SITE.description[lang]}>
+	<section class="mb-16 max-w-3xl">
+		<h1 class="font-serif text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{SITE.title}</h1>
+		<p class="mt-4 text-lg text-muted sm:text-xl dark:text-night-muted">{t(lang, 'site.tagline')}</p>
+	</section>
+
+	<div class="grid gap-14 lg:grid-cols-[1fr_16rem]">
+		<section>
+			<h2 class="mb-2 text-xs font-semibold tracking-[0.2em] text-muted uppercase dark:text-night-muted">{t(lang, 'home.latest')}</h2>
+			<ArticleList lang={lang} articles={articles.slice(0, SITE.latestCount)} genres={genres} />
+			{
+				articles.length > SITE.latestCount && (
+					<p class="mt-6">
+						<a class="link-accent" href={paths.articles(lang)}>{t(lang, 'home.viewAll')} →</a>
+					</p>
+				)
+			}
+		</section>
+
+		<aside class="space-y-10">
+			<section class="rounded-lg border border-line p-5 dark:border-night-line">
+				<p class="text-sm text-muted dark:text-night-muted">{t(lang, 'home.randomLead')}</p>
+				<a
+					href={paths.random(lang)}
+					class="mt-4 inline-block rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85 dark:bg-night-ink dark:text-night"
+				>
+					{t(lang, 'home.randomCta')} ↝
+				</a>
+			</section>
+			<section>
+				<h2 class="mb-4 text-xs font-semibold tracking-[0.2em] text-muted uppercase dark:text-night-muted">{t(lang, 'home.exploreGenres')}</h2>
+				<ul class="space-y-2">
+					{
+						genreList.map((g) => (
+							<li>
+								<a href={paths.genre(lang, g.id)} class="flex items-baseline justify-between gap-3 hover:text-accent dark:hover:text-night-accent">
+									<span class="font-serif">{g.data.name[lang]}</span>
+									<span class="text-xs text-muted dark:text-night-muted">{genreCounts.get(g.id) ?? 0}</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+		</aside>
+	</div>
+</BaseLayout>

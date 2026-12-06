@@ -1,0 +1,29 @@
+---
+/**
+ * ランダム記事。静的サイトのため、記事URLの一覧を埋め込み、クライアント側で1件選んで遷移する。
+ */
+import { type Lang, langPaths } from '../../i18n/languages';
+import { t } from '../../i18n/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getArticles } from '../../lib/articles';
+import { paths } from '../../lib/url';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const urls = (await getArticles(lang)).map((a) => paths.article(lang, a.data.article_id));
+const fallback = paths.articles(lang);
+---
+
+<BaseLayout lang={lang} title={t(lang, 'random.title')} description={t(lang, 'random.description')} noindex>
+	<div class="py-16 text-center text-muted dark:text-night-muted">
+		<p>{t(lang, 'random.redirecting')}</p>
+		<noscript>
+			<p class="mt-4">{t(lang, 'random.noscript')} <a class="link-accent" href={fallback}>{t(lang, 'nav.articles')}</a></p>
+		</noscript>
+	</div>
+	<script is:inline define:vars={{ urls, fallback }}>
+		const target = urls.length ? urls[Math.floor(Math.random() * urls.length)] : fallback;
+		location.replace(target);
+	</script>
+</BaseLayout>

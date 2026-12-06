@@ -1,0 +1,67 @@
+# タグマスター
+# 記事の tags にはここで定義した id のみ指定できる（未定義の id はビルドエラー）。
+# id: 半角英小文字・数字・ハイフン。URL（/en/tags/<id>/）にも使われるため、公開後は変更しないこと。
+
+- id: probability
+  name:
+    en: Probability
+    ja: 確率
+  description:
+    en: Chance, odds and randomness.
+    ja: 偶然・確率・ランダムネス。
+
+- id: statistics
+  name:
+    en: Statistics
+    ja: 統計
+  description:
+    en: Drawing conclusions from data — and the traps along the way.
+    ja: データから結論を導く方法と、その落とし穴。
+
+- id: cognitive-bias
+  name:
+    en: Cognitive Bias
+    ja: 認知バイアス
+  description:
+    en: Systematic errors in human thinking.
+    ja: 人間の思考に生じる系統的な誤り。
+
+- id: history
+  name:
+    en: History
+    ja: 歴史
+  description:
+    en: Episodes from the past that illuminate a principle.
+    ja: 原理を浮かび上がらせる歴史上のエピソード。
+
+- id: game-theory
+  name:
+    en: Game Theory
+    ja: ゲーム理論
+  description:
+    en: Strategic decisions where outcomes depend on what others do.
+    ja: 結果が他者の選択に左右される戦略的意思決定。
+
+- id: incentives
+  name:
+    en: Incentives
+    ja: インセンティブ
+  description:
+    en: Rewards and penalties, and the behavior they really produce.
+    ja: 報酬と罰則、そしてそれが実際に生み出す行動。
+
+- id: economics
+  name:
+    en: Economics
+    ja: 経済学
+  description:
+    en: Markets, prices and the allocation of scarce resources.
+    ja: 市場・価格・希少な資源の配分。
+
+- id: transportation
+  name:
+    en: Transportation
+    ja: 交通
+  description:
+    en: Roads, traffic and the movement of people.
+    ja: 道路・交通・人の移動。

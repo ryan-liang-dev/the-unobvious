@@ -1,0 +1,40 @@
+---
+import { type Lang, LANGUAGE_LABELS, LANGUAGES } from '../i18n/languages';
+import { t } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+	links: Record<Lang, string | null>;
+}
+
+const { lang, links } = Astro.props;
+const base = 'px-2 py-1 text-xs font-medium tracking-wider';
+---
+
+<div class="ml-1 flex items-center rounded-md border border-line dark:border-night-line" role="group" aria-label={t(lang, 'lang.switch')}>
+	{
+		LANGUAGES.map((l) => {
+			const href = links[l];
+			if (l === lang) {
+				return (
+					<span class:list={[base, 'rounded-md bg-ink text-paper dark:bg-night-ink dark:text-night']} aria-current="true">
+						{LANGUAGE_LABELS[l]}
+					</span>
+				);
+			}
+			if (href) {
+				return (
+					<a href={href} hreflang={l} lang={l} class:list={[base, 'text-muted hover:text-ink dark:text-night-muted dark:hover:text-night-ink']}>
+						{LANGUAGE_LABELS[l]}
+					</a>
+				);
+			}
+			// 翻訳が存在しない記事では切り替えリンクを出さない
+			return (
+				<span class:list={[base, 'cursor-not-allowed text-muted/40 dark:text-night-muted/40']} aria-disabled="true" title={t(lang, 'lang.unavailable')}>
+					{LANGUAGE_LABELS[l]}
+				</span>
+			);
+		})
+	}
+</div>

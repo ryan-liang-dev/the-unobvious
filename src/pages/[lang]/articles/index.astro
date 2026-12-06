@@ -1,0 +1,19 @@
+---
+import ArticleList from '../../../components/ArticleList.astro';
+import PageHeading from '../../../components/PageHeading.astro';
+import { type Lang, langPaths } from '../../../i18n/languages';
+import { t } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getArticles, getMasterMaps } from '../../../lib/articles';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const articles = await getArticles(lang);
+const { genres } = await getMasterMaps();
+---
+
+<BaseLayout lang={lang} title={t(lang, 'articles.title')} description={t(lang, 'articles.description')}>
+	<PageHeading title={t(lang, 'articles.title')} lead={t(lang, 'articles.count', { count: articles.length })} />
+	<ArticleList lang={lang} articles={articles} genres={genres} />
+</BaseLayout>

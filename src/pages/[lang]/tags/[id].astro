@@ -1,0 +1,33 @@
+---
+import ArticleList from '../../../components/ArticleList.astro';
+import PageHeading from '../../../components/PageHeading.astro';
+import { type Lang, LANGUAGES } from '../../../i18n/languages';
+import { t } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { type Tag, getArticles, getMasterMaps, getTags } from '../../../lib/articles';
+import { paths } from '../../../lib/url';
+
+export async function getStaticPaths() {
+	const tags = await getTags();
+	return LANGUAGES.flatMap((lang) => tags.map((tag) => ({ params: { lang, id: tag.id }, props: { tag } })));
+}
+
+interface Props {
+	tag: Tag;
+}
+
+const lang = Astro.params.lang as Lang;
+const { tag } = Astro.props;
+const articles = (await getArticles(lang)).filter((a) => a.data.tags.includes(tag.id));
+const { genres } = await getMasterMaps();
+const name = tag.data.name[lang];
+---
+
+<BaseLayout lang={lang} title={t(lang, 'tag.title', { name })} description={tag.data.description[lang]}>
+	<PageHeading title={`#${name}`} lead={tag.data.description[lang]}>
+		<p class="mt-4 text-sm">
+			<a class="link-accent" href={paths.tags(lang)}>← {t(lang, 'tags.title')}</a>
+		</p>
+	</PageHeading>
+	<ArticleList lang={lang} articles={articles} genres={genres} />
+</BaseLayout>

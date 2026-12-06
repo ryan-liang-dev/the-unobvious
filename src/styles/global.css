@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* ダークモードは <html class="dark"> で切り替える（BaseHead.astro のインラインスクリプト参照） */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-sans:
+		ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+		Meiryo, sans-serif;
+	--font-serif:
+		'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP',
+		serif;
+
+	/* 紙とインクをイメージした配色 */
+	--color-paper: #faf9f6;
+	--color-ink: #1d1d1b;
+	--color-muted: #6b6a64;
+	--color-line: #e4e2db;
+	--color-accent: #9a3324;
+	--color-accent-soft: #f3e6e2;
+
+	--color-night: #131312;
+	--color-night-ink: #e8e6e0;
+	--color-night-muted: #9c9a92;
+	--color-night-line: #2c2b28;
+	--color-night-accent: #e08a74;
+	--color-night-accent-soft: #2e1f1b;
+}
+
+@layer base {
+	html {
+		@apply bg-paper text-ink antialiased dark:bg-night dark:text-night-ink;
+		color-scheme: light;
+	}
+	html.dark {
+		color-scheme: dark;
+	}
+	body {
+		@apply min-h-screen font-sans leading-relaxed;
+	}
+	::selection {
+		@apply bg-accent-soft dark:bg-night-accent-soft;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-accent dark:outline-night-accent;
+	}
+}
+
+@utility container-page {
+	@apply mx-auto w-full max-w-5xl px-5 sm:px-8;
+}
+
+@utility link-accent {
+	@apply text-accent underline decoration-accent/30 underline-offset-4 transition-colors hover:decoration-accent dark:text-night-accent dark:decoration-night-accent/30 dark:hover:decoration-night-accent;
+}
+
+/* 記事本文 */
+.prose-article {
+	@apply prose max-w-none prose-neutral md:prose-lg;
+}
+/* 配色は prose の変数を直接上書きする（ライト / ダークを別ルールにして詳細度で切り替える） */
+.prose-article {
+	--tw-prose-body: var(--color-ink);
+	--tw-prose-headings: var(--color-ink);
+	--tw-prose-bold: var(--color-ink);
+	--tw-prose-links: var(--color-accent);
+	--tw-prose-quotes: var(--color-muted);
+	--tw-prose-quote-borders: var(--color-accent);
+	--tw-prose-counters: var(--color-muted);
+	--tw-prose-bullets: var(--color-muted);
+	--tw-prose-hr: var(--color-line);
+	--tw-prose-th-borders: var(--color-line);
+	--tw-prose-td-borders: var(--color-line);
+}
+.dark .prose-article {
+	--tw-prose-body: var(--color-night-ink);
+	--tw-prose-headings: var(--color-night-ink);
+	--tw-prose-lead: var(--color-night-muted);
+	--tw-prose-bold: var(--color-night-ink);
+	--tw-prose-links: var(--color-night-accent);
+	--tw-prose-quotes: var(--color-night-muted);
+	--tw-prose-quote-borders: var(--color-night-accent);
+	--tw-prose-counters: var(--color-night-muted);
+	--tw-prose-bullets: var(--color-night-muted);
+	--tw-prose-hr: var(--color-night-line);
+	--tw-prose-th-borders: var(--color-night-line);
+	--tw-prose-td-borders: var(--color-night-line);
+	--tw-prose-captions: var(--color-night-muted);
+	--tw-prose-code: var(--color-night-ink);
+	--tw-prose-pre-code: var(--color-night-ink);
+	--tw-prose-pre-bg: #1d1c1a;
+	--tw-prose-kbd: var(--color-night-ink);
+}
+.prose-article :where(h2, h3, h4) {
+	@apply font-serif tracking-tight;
+}
+.prose-article :where(a) {
+	@apply underline-offset-4;
+}
+.prose-article :where(blockquote) {
+	@apply font-serif not-italic;
+}
+.prose-article :where(blockquote p:first-of-type)::before,
+.prose-article :where(blockquote p:last-of-type)::after {
+	content: none;
+}
+.prose-article :where(table) {
+	@apply block overflow-x-auto;
+}
+:lang(ja) .prose-article {
+	line-break: strict;
+	@apply leading-loose;
+}
+
+/* Pagefind UI のテーマ調整 */
+.pagefind-ui {
+	--pagefind-ui-scale: 0.9;
+	--pagefind-ui-primary: var(--color-accent);
+	--pagefind-ui-text: var(--color-ink);
+	--pagefind-ui-background: var(--color-paper);
+	--pagefind-ui-border: var(--color-line);
+	--pagefind-ui-tag: var(--color-accent-soft);
+	--pagefind-ui-font: var(--font-sans);
+	--pagefind-ui-border-radius: 6px;
+}
+.dark .pagefind-ui {
+	--pagefind-ui-primary: var(--color-night-accent);
+	--pagefind-ui-text: var(--color-night-ink);
+	--pagefind-ui-background: var(--color-night);
+	--pagefind-ui-border: var(--color-night-line);
+	--pagefind-ui-tag: var(--color-night-accent-soft);
+}

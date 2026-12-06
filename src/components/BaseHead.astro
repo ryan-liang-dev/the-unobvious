@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config';
+import { type Lang, LANGUAGES, LOCALES } from '../i18n/languages';
+import { paths, withBase } from '../lib/url';
+
+interface Props {
+	lang: Lang;
+	title: string;
+	description: string;
+	/** hreflang 用。各言語の対応ページのパス（存在する言語のみ） */
+	alternates?: Partial<Record<Lang, string>>;
+	/** 検索エンジンにインデックスさせない（下書き・リダイレクト等） */
+	noindex?: boolean;
+	ogType?: 'website' | 'article';
+	publishedAt?: Date;
+	updatedAt?: Date;
+}
+
+const { lang, title, description, alternates = {}, noindex = false, ogType = 'website', publishedAt, updatedAt } =
+	Astro.props;
+
+const site = Astro.site ?? Astro.url;
+const abs = (path: string) => new URL(path, site).href;
+const canonicalURL = abs(Astro.url.pathname);
+const pageTitle = title === SITE.title ? title : `${title} | ${SITE.title}`;
+const ogImage = abs(withBase('og-default.png'));
+const alternateEntries = LANGUAGES.flatMap((l) => (alternates[l] ? [[l, alternates[l]] as const] : []));
+const xDefault = alternates.en ?? alternateEntries[0]?.[1];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+<link rel="icon" type="image/png" href={withBase('favicon.png')} sizes="64x64" />
+<link rel="apple-touch-icon" href={withBase('favicon.png')} />
+<link rel="sitemap" href={withBase('sitemap-index.xml')} />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.title} (${lang.toUpperCase()})`} href={abs(paths.rss(lang))} />
+<meta name="generator" content={Astro.generator} />
+
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalURL} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+{
+	alternateEntries.length > 1 && (
+		<>
+			{alternateEntries.map(([l, path]) => (
+				<link rel="alternate" hreflang={l} href={abs(path)} />
+			))}
+			{xDefault && <link rel="alternate" hreflang="x-default" href={abs(xDefault)} />}
+		</>
+	)
+}
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:locale" content={LOCALES[lang].replace('-', '_')} />
+{
+	alternateEntries
+		.filter(([l]) => l !== lang)
+		.map(([l]) => <meta property="og:locale:alternate" content={LOCALES[l].replace('-', '_')} />)
+}
+{publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
+{updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()} />}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<!-- ダークモード: 描画前に適用してちらつきを防ぐ -->
+<script is:inline>
+	(() => {
+		const stored = localStorage.getItem('theme');
+		const dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+		document.documentElement.classList.toggle('dark', dark);
+	})();
+</script>

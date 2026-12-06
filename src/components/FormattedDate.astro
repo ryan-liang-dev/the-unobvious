@@ -1,0 +1,14 @@
+---
+import { type Lang, LOCALES } from '../i18n/languages';
+
+interface Props {
+	date: Date;
+	lang: Lang;
+}
+
+const { date, lang } = Astro.props;
+---
+
+<time datetime={date.toISOString()}>
+	{date.toLocaleDateString(LOCALES[lang], { year: 'numeric', month: lang === 'ja' ? 'long' : 'short', day: 'numeric', timeZone: 'UTC' })}
+</time>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_LANG } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import { paths } from '../lib/url';
+
+// GitHub Pages は全言語共通で /404.html を返すため、両言語の文言を併記する
+const lang = DEFAULT_LANG;
+---
+
+<BaseLayout lang={lang} title={t(lang, 'notFound.title')} description={t(lang, 'notFound.body')} noindex alternates={{ en: paths.home('en'), ja: paths.home('ja') }}>
+	<div class="py-16 text-center">
+		<p class="font-serif text-6xl font-semibold text-accent dark:text-night-accent">404</p>
+		<h1 class="mt-6 font-serif text-2xl font-semibold">{t('en', 'notFound.title')}</h1>
+		<p class="mt-3 text-muted dark:text-night-muted">{t('en', 'notFound.body')}</p>
+		<p class="mt-8 text-muted dark:text-night-muted" lang="ja">{t('ja', 'notFound.body')}</p>
+		<p class="mt-8 flex justify-center gap-6">
+			<a class="link-accent" href={paths.home('en')}>{t('en', 'notFound.back')}</a>
+			<a class="link-accent" href={paths.home('ja')} lang="ja">{t('ja', 'notFound.back')}</a>
+		</p>
+	</div>
+</BaseLayout>

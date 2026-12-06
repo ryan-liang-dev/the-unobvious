@@ -1,0 +1,22 @@
+---
+import { render } from 'astro:content';
+import PageHeading from '../../components/PageHeading.astro';
+import { type Lang, langPaths } from '../../i18n/languages';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPage } from '../../lib/articles';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const page = await getPage('about', lang);
+const { Content } = await render(page);
+---
+
+<BaseLayout lang={lang} title={page.data.title} description={page.data.description}>
+	<div class="mx-auto max-w-3xl">
+		<PageHeading title={page.data.title} />
+		<div class="prose-article">
+			<Content />
+		</div>
+	</div>
+</BaseLayout>

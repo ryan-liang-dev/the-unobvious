@@ -1,0 +1,24 @@
+---
+import PageHeading from '../../../components/PageHeading.astro';
+import TagLinks from '../../../components/TagLinks.astro';
+import { type Lang, langPaths } from '../../../i18n/languages';
+import { t } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getArticles, getTags } from '../../../lib/articles';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const [articles, tags] = await Promise.all([getArticles(lang), getTags()]);
+const counts = new Map<string, number>();
+for (const a of articles) for (const tag of a.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+// 記事数の多い順、同数なら表示名順
+const sorted = [...tags].sort(
+	(a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || a.data.name[lang].localeCompare(b.data.name[lang], lang),
+);
+---
+
+<BaseLayout lang={lang} title={t(lang, 'tags.title')} description={t(lang, 'tags.description')}>
+	<PageHeading title={t(lang, 'tags.title')} lead={t(lang, 'tags.description')} />
+	<TagLinks lang={lang} tags={sorted} counts={counts} />
+</BaseLayout>

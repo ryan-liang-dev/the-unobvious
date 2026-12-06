@@ -1,0 +1,23 @@
+---
+import { SITE } from '../config';
+import type { Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import { paths } from '../lib/url';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line py-10 text-sm text-muted dark:border-night-line dark:text-night-muted">
+	<div class="container-page flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+		<p>&copy; {year} {SITE.author}. {t(lang, 'footer.rights')}</p>
+		<nav class="flex gap-5">
+			<a href={paths.about(lang)} class="hover:text-ink dark:hover:text-night-ink">{t(lang, 'nav.about')}</a>
+			<a href={paths.search(lang)} class="hover:text-ink dark:hover:text-night-ink">{t(lang, 'nav.search')}</a>
+			<a href={paths.rss(lang)} class="hover:text-ink dark:hover:text-night-ink">{t(lang, 'footer.rss')}</a>
+		</nav>
+	</div>
+</footer>

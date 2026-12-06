@@ -1,0 +1,35 @@
+# ジャンルマスター
+# 記事の genre_id にはここで定義した id のみ指定できる（未定義の id はビルドエラー）。
+# id: 半角英小文字・数字・ハイフン。URL（/en/genres/<id>/）にも使われるため、公開後は変更しないこと。
+
+- id: science
+  name:
+    en: Science
+    ja: 科学
+  description:
+    en: Findings from the natural sciences that defy everyday intuition.
+    ja: 日常の直感を裏切る、自然科学の知見。
+
+- id: mind
+  name:
+    en: The Mind
+    ja: 人間心理
+  description:
+    en: How perception, memory and judgment actually work — and fail.
+    ja: 知覚・記憶・判断が実際にどう働き、どう誤るのか。
+
+- id: society
+  name:
+    en: Society
+    ja: 社会の仕組み
+  description:
+    en: Incentives, institutions and systems whose behavior surprises their designers.
+    ja: 設計者の意図を裏切るインセンティブ、制度、システム。
+
+- id: mathematics
+  name:
+    en: Mathematics & Probability
+    ja: 数学・確率
+  description:
+    en: Numbers and chances that refuse to behave the way we expect.
+    ja: 期待どおりに振る舞わない数字と確率。

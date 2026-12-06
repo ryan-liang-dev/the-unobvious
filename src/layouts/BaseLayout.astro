@@ -1,0 +1,40 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { type Lang, LANGUAGES } from '../i18n/languages';
+import { switchLangPath } from '../lib/url';
+
+interface Props {
+	lang: Lang;
+	title: string;
+	description: string;
+	/**
+	 * 各言語の対応ページ。省略時は「全言語に同じパスのページがある」とみなす（一覧ページ等）。
+	 * 記事ページでは存在する翻訳のみを渡す。hreflang と言語切り替えの両方に使う。
+	 */
+	alternates?: Partial<Record<Lang, string>>;
+	noindex?: boolean;
+	ogType?: 'website' | 'article';
+	publishedAt?: Date;
+	updatedAt?: Date;
+}
+
+const { lang, alternates: given, ...head } = Astro.props;
+const alternates = given ?? Object.fromEntries(LANGUAGES.map((l) => [l, switchLangPath(Astro.url.pathname, l)]));
+const langLinks = Object.fromEntries(LANGUAGES.map((l) => [l, alternates[l] ?? null])) as Record<Lang, string | null>;
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<BaseHead lang={lang} alternates={alternates} {...head} />
+	</head>
+	<body class="flex flex-col">
+		<Header lang={lang} langLinks={langLinks} />
+		<main class="container-page flex-1 pt-10 sm:pt-14">
+			<slot />
+		</main>
+		<Footer lang={lang} />
+	</body>
+</html>

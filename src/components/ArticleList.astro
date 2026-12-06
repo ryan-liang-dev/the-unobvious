@@ -1,0 +1,52 @@
+---
+import type { Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import { type Article, type Genre } from '../lib/articles';
+import { paths } from '../lib/url';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	lang: Lang;
+	articles: Article[];
+	genres: Map<string, Genre>;
+}
+
+const { lang, articles, genres } = Astro.props;
+---
+
+{
+	articles.length === 0 ? (
+		<p class="text-muted dark:text-night-muted">{t(lang, 'articles.empty')}</p>
+	) : (
+		<ul class="divide-y divide-line dark:divide-night-line">
+			{articles.map((article) => {
+				const genre = genres.get(article.data.genre_id);
+				return (
+					<li class="py-6">
+						<article class="group">
+							<div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tracking-wide text-muted uppercase dark:text-night-muted">
+								<FormattedDate date={article.data.published_at} lang={lang} />
+								{genre && (
+									<a href={paths.genre(lang, genre.id)} class="hover:text-accent dark:hover:text-night-accent">
+										{genre.data.name[lang]}
+									</a>
+								)}
+								{article.data.draft && (
+									<span class="rounded bg-accent-soft px-1.5 py-0.5 text-accent dark:bg-night-accent-soft dark:text-night-accent">
+										{t(lang, 'article.draft')}
+									</span>
+								)}
+							</div>
+							<h3 class="font-serif text-xl leading-snug font-semibold tracking-tight sm:text-2xl">
+								<a href={paths.article(lang, article.data.article_id)} class="group-hover:text-accent dark:group-hover:text-night-accent">
+									{article.data.title}
+								</a>
+							</h3>
+							<p class="mt-2 text-muted dark:text-night-muted">{article.data.description}</p>
+						</article>
+					</li>
+				);
+			})}
+		</ul>
+	)
+}

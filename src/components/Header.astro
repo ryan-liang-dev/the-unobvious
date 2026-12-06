@@ -1,0 +1,89 @@
+---
+import { SITE } from '../config';
+import type { Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import { paths } from '../lib/url';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+	lang: Lang;
+	/** 言語切り替え先。null の言語は切り替え不可（翻訳なし）として表示する */
+	langLinks: Record<Lang, string | null>;
+}
+
+const { lang, langLinks } = Astro.props;
+
+const nav = [
+	{ href: paths.articles(lang), label: t(lang, 'nav.articles') },
+	{ href: paths.genres(lang), label: t(lang, 'nav.genres') },
+	{ href: paths.tags(lang), label: t(lang, 'nav.tags') },
+	{ href: paths.random(lang), label: t(lang, 'nav.random') },
+	{ href: paths.about(lang), label: t(lang, 'nav.about') },
+];
+const current = Astro.url.pathname;
+const isCurrent = (href: string) => current.startsWith(href);
+---
+
+<header class="border-b border-line dark:border-night-line">
+	<div class="container-page flex h-16 items-center justify-between gap-4">
+		<a href={paths.home(lang)} class="font-serif text-xl font-semibold tracking-tight whitespace-nowrap">
+			{SITE.title}
+		</a>
+
+		<nav class="hidden items-center gap-6 text-sm md:flex" aria-label="Main">
+			{
+				nav.map((item) => (
+					<a
+						href={item.href}
+						class:list={[
+							'transition-colors hover:text-accent dark:hover:text-night-accent',
+							isCurrent(item.href) ? 'text-accent dark:text-night-accent' : 'text-muted dark:text-night-muted',
+						]}
+						aria-current={isCurrent(item.href) ? 'page' : undefined}
+					>
+						{item.label}
+					</a>
+				))
+			}
+		</nav>
+
+		<div class="flex items-center gap-1">
+			<a
+				href={paths.search(lang)}
+				class="rounded-md p-2 text-muted transition-colors hover:text-ink dark:text-night-muted dark:hover:text-night-ink"
+				aria-label={t(lang, 'nav.search')}
+				title={t(lang, 'nav.search')}
+			>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+					<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+				</svg>
+			</a>
+			<ThemeToggle label={t(lang, 'theme.toggle')} />
+			<LanguageSwitcher lang={lang} links={langLinks} />
+
+			<details class="group relative md:hidden">
+				<summary
+					class="cursor-pointer list-none rounded-md p-2 text-muted hover:text-ink dark:text-night-muted dark:hover:text-night-ink [&::-webkit-details-marker]:hidden"
+					aria-label={t(lang, 'nav.menu')}
+				>
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+						<path d="M4 7h16M4 12h16M4 17h16"></path>
+					</svg>
+				</summary>
+				<nav
+					class="absolute right-0 z-20 mt-2 flex w-48 flex-col rounded-md border border-line bg-paper py-2 text-sm shadow-lg dark:border-night-line dark:bg-night"
+					aria-label="Mobile"
+				>
+					{
+						nav.map((item) => (
+							<a href={item.href} class="px-4 py-2 hover:bg-accent-soft dark:hover:bg-night-accent-soft">
+								{item.label}
+							</a>
+						))
+					}
+				</nav>
+			</details>
+		</div>
+	</div>
+</header>

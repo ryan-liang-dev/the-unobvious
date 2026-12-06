@@ -1,0 +1,122 @@
+---
+import ArticleList from '../../../components/ArticleList.astro';
+import FormattedDate from '../../../components/FormattedDate.astro';
+import Giscus from '../../../components/Giscus.astro';
+import TagLinks from '../../../components/TagLinks.astro';
+import { SITE } from '../../../config';
+import { type Lang, LANGUAGES, otherLang } from '../../../i18n/languages';
+import { t } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { type Article, findRelated, findTranslations, getArticles, getMasterMaps } from '../../../lib/articles';
+import { paths } from '../../../lib/url';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+	const articles = await getArticles();
+	return articles.map((article) => ({
+		params: { lang: article.data.language, id: article.data.article_id },
+		props: { article },
+	}));
+}
+
+interface Props {
+	article: Article;
+}
+
+const { article } = Astro.props;
+const { data } = article;
+const lang: Lang = data.language;
+const { Content } = await render(article);
+
+const all = await getArticles();
+const { genres, tags } = await getMasterMaps();
+const translations = findTranslations(article, all);
+const alternates = Object.fromEntries(
+	LANGUAGES.filter((l) => translations[l]).map((l) => [l, paths.article(l, data.article_id)]),
+) as Partial<Record<Lang, string>>;
+const translation = translations[otherLang(lang)];
+const related = findRelated(article, all, SITE.relatedCount);
+const genre = genres.get(data.genre_id);
+const articleTags = data.tags.flatMap((id) => tags.get(id) ?? []);
+---
+
+<BaseLayout
+	lang={lang}
+	title={data.title}
+	description={data.description}
+	alternates={alternates}
+	noindex={data.draft}
+	ogType="article"
+	publishedAt={data.published_at}
+	updatedAt={data.updated_at}
+>
+	<article class="mx-auto max-w-3xl" data-pagefind-body={data.draft ? undefined : ''}>
+		{
+			data.draft && (
+				<p class="mb-8 rounded-md border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent dark:border-night-accent/40 dark:bg-night-accent-soft dark:text-night-accent" data-pagefind-ignore>
+					{t(lang, 'article.draftNotice')}
+				</p>
+			)
+		}
+
+		<header class="mb-10">
+			<div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tracking-wide text-muted uppercase dark:text-night-muted" data-pagefind-ignore>
+				{
+					genre && (
+						<a href={paths.genre(lang, genre.id)} class="font-semibold text-accent dark:text-night-accent">
+							{genre.data.name[lang]}
+						</a>
+					)
+				}
+				<span>
+					{t(lang, 'article.published')} <FormattedDate date={data.published_at} lang={lang} />
+				</span>
+				{
+					data.updated_at && (
+						<span>
+							{t(lang, 'article.updated')} <FormattedDate date={data.updated_at} lang={lang} />
+						</span>
+					)
+				}
+			</div>
+			<h1 class="font-serif text-3xl leading-tight font-semibold tracking-tight sm:text-[2.6rem]">{data.title}</h1>
+			<p class="mt-4 text-lg text-muted dark:text-night-muted">{data.description}</p>
+
+			{
+				translation && (
+					<p class="mt-6 text-sm text-muted dark:text-night-muted" data-pagefind-ignore>
+						{t(lang, 'article.translation')}{' '}
+						<a class="link-accent" href={paths.article(translation.data.language, data.article_id)} hreflang={translation.data.language}>
+							{t(lang, 'article.readTranslation')} →
+						</a>
+					</p>
+				)
+			}
+		</header>
+
+		<div class="prose-article">
+			<Content />
+		</div>
+
+		{
+			articleTags.length > 0 && (
+				<footer class="mt-12 border-t border-line pt-6 dark:border-night-line" data-pagefind-ignore>
+					<h2 class="sr-only">{t(lang, 'article.tags')}</h2>
+					<TagLinks lang={lang} tags={articleTags} />
+				</footer>
+			)
+		}
+	</article>
+
+	<div class="mx-auto max-w-3xl">
+		{
+			related.length > 0 && (
+				<section class="mt-16" data-pagefind-ignore>
+					<h2 class="text-xs font-semibold tracking-[0.2em] text-muted uppercase dark:text-night-muted">{t(lang, 'article.related')}</h2>
+					<ArticleList lang={lang} articles={related} genres={genres} />
+				</section>
+			)
+		}
+		<Giscus lang={lang} articleId={data.article_id} />
+	</div>
+</BaseLayout>

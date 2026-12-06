@@ -1,0 +1,70 @@
+---
+/**
+ * giscus コメント欄。src/config.ts の GISCUS が未設定なら何も描画しない。
+ * term に article_id を渡すことで、英語版・日本語版が同じスレッドを共有する。
+ */
+import { GISCUS, isGiscusConfigured } from '../config';
+import type { Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+	articleId: string;
+}
+
+const { lang, articleId } = Astro.props;
+const enabled = isGiscusConfigured();
+---
+
+{
+	enabled && (
+		<section class="mt-16 border-t border-line pt-10 dark:border-night-line" data-pagefind-ignore>
+			<h2 class="mb-6 font-serif text-xl font-semibold">{t(lang, 'article.comments')}</h2>
+			<div
+				data-giscus-container
+				data-repo={GISCUS.repo}
+				data-repo-id={GISCUS.repoId}
+				data-category={GISCUS.category}
+				data-category-id={GISCUS.categoryId}
+				data-term={articleId}
+				data-reactions-enabled={GISCUS.reactionsEnabled ? '1' : '0'}
+				data-lang={lang}
+			/>
+		</section>
+	)
+}
+
+<script>
+	// 現在のテーマに合わせて giscus を読み込み、テーマ切り替えにも追従させる
+	const container = document.querySelector<HTMLElement>('[data-giscus-container]');
+	if (container) {
+		const theme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+		const d = container.dataset;
+		const script = document.createElement('script');
+		script.src = 'https://giscus.app/client.js';
+		script.async = true;
+		script.crossOrigin = 'anonymous';
+		const attrs: Record<string, string> = {
+			'data-repo': d.repo ?? '',
+			'data-repo-id': d.repoId ?? '',
+			'data-category': d.category ?? '',
+			'data-category-id': d.categoryId ?? '',
+			'data-mapping': 'specific',
+			'data-term': d.term ?? '',
+			'data-strict': '1',
+			'data-reactions-enabled': d.reactionsEnabled ?? '1',
+			'data-emit-metadata': '0',
+			'data-input-position': 'top',
+			'data-theme': theme(),
+			'data-lang': d.lang ?? 'en',
+			'data-loading': 'lazy',
+		};
+		for (const [k, v] of Object.entries(attrs)) script.setAttribute(k, v);
+		container.appendChild(script);
+
+		document.addEventListener('themechange', () => {
+			const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+			iframe?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+		});
+	}
+</script>

@@ -1,0 +1,29 @@
+---
+/**
+ * ルート（/）はデフォルト言語（英語）のトップへリダイレクトする。
+ * 静的ホスティングのため meta refresh + JS で実装している。
+ */
+import { SITE } from '../config';
+import { DEFAULT_LANG } from '../i18n/languages';
+import { paths } from '../lib/url';
+
+const target = paths.home(DEFAULT_LANG);
+const canonical = new URL(target, Astro.site ?? Astro.url).href;
+---
+
+<!doctype html>
+<html lang={DEFAULT_LANG}>
+	<head>
+		<meta charset="utf-8" />
+		<title>{SITE.title}</title>
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href={canonical} />
+		<meta http-equiv="refresh" content={`0; url=${target}`} />
+		<script is:inline define:vars={{ target }}>
+			location.replace(target);
+		</script>
+	</head>
+	<body>
+		<p><a href={target}>{SITE.title}</a></p>
+	</body>
+</html>
