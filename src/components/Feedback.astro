@@ -1,0 +1,34 @@
+---
+/**
+ * 記事末尾の感想フォームへの案内。src/config.ts の FEEDBACK.formUrl が空なら何も描画しない。
+ */
+import { feedbackFormUrl } from '../config';
+import type { Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+	/** 記事の絶対URL（フォームに自動入力される） */
+	articleUrl: string;
+}
+
+const { lang, articleUrl } = Astro.props;
+const href = feedbackFormUrl(articleUrl);
+---
+
+{
+	href && (
+		<section class="mt-16 rounded-lg border border-line px-6 py-6 dark:border-night-line" data-pagefind-ignore>
+			<h2 class="font-serif text-lg font-semibold">{t(lang, 'feedback.title')}</h2>
+			<p class="mt-2 text-sm text-muted dark:text-night-muted">{t(lang, 'feedback.body')}</p>
+			<a
+				href={href}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="mt-4 inline-block rounded-md border border-ink px-4 py-2 text-sm font-medium transition-colors hover:bg-ink hover:text-paper dark:border-night-ink dark:hover:bg-night-ink dark:hover:text-night"
+			>
+				{t(lang, 'feedback.cta')} ↗
+			</a>
+		</section>
+	)
+}

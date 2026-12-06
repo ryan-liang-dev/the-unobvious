@@ -5,7 +5,8 @@ Astro（静的サイト生成）+ TypeScript + Tailwind CSS で構築し、GitHu
 
 - 英語（デフォルト）/ 日本語の2言語。記事は言語ごとに別ファイルで、`article_id` で紐づけ
 - ジャンル・タグは YAML のマスターデータで管理し、ビルド時に整合性を検証
-- 全文検索（Pagefind）、RSS、sitemap、OGP、hreflang、ダークモード、コメント（giscus）
+- 全文検索（Pagefind）、RSS、sitemap、OGP、hreflang、ダークモード
+- 読者の感想は Google フォームで受付（公開コメント欄 giscus は任意で併用可）
 
 ## 必要な環境
 
@@ -82,7 +83,7 @@ npm run preview   # ビルド結果をローカルで配信（検索も動作）
 | --- | --- |
 | [docs/ARTICLE_GUIDE.md](docs/ARTICLE_GUIDE.md) | 記事の作成・翻訳・修正・公開方法 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | ディレクトリ構成と設計思想 |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md) | ジャンル・タグ追加、コメント管理、Medium 転載 |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | articles と pages の違い、ローカル確認手順、ジャンル・タグ追加、感想フォーム・コメント、Medium 転載 |
 | [CLAUDE.md](CLAUDE.md) | AI（Claude Code 等）で変更する際のルール |
 | [templates/article.md](templates/article.md) | 記事テンプレート |
 

@@ -1,5 +1,73 @@
 # 運用ガイド
 
+## コンテンツの種類（articles と pages）
+
+`content/` の下には2種類の Markdown があります。普段書くのは articles だけです。
+
+| | `content/articles/` | `content/pages/` |
+| --- | --- | --- |
+| 用途 | ブログ記事（増え続ける） | 固定ページ（サイトの案内。現在は About のみ） |
+| 日付・ジャンル・タグ | あり | なし |
+| 一覧・RSS・ジャンル/タグ別ページ | 載る | 載らない |
+| 検索・関連記事・感想フォーム | 対象 | 対象外 |
+| URL | `/{lang}/articles/<article_id>/`（自動生成） | `/{lang}/about/` など（ページごとに用意） |
+| 追加方法 | ファイルを置くだけ（[ARTICLE_GUIDE.md](ARTICLE_GUIDE.md)） | Markdown に加え、表示用ページ `src/pages/[lang]/<名前>.astro` を作る（`about.astro` をコピーして `getPage('<page_id>', lang)` の ID を変える） |
+
+> 紛らわしい名前に注意: `src/pages/` は Astro の決まりで「URLとページの組み立て方」を書く**プログラム**の置き場所です。
+> `content/pages/` は**文章**の置き場所で、両者は別物です。
+
+## ローカルで確認する
+
+以下はすべて **WSL（Ubuntu）のターミナル**で実行します。VS Code のターミナルが PowerShell の場合は、
+先に `wsl` と入力して Ubuntu 側に入ってください（Windows 側の npm では動きません）。
+
+```bash
+cd ~/ProjectsDev/others/blog/the-unobvious
+nvm use        # Node 24 に切り替え（.nvmrc を読む）
+```
+
+### 記事を書く・デザインを変えるとき（普段）
+
+```bash
+npm run dev
+```
+
+- Windows のブラウザで http://localhost:4321/the-unobvious/ja/ を開いたままにする。
+- Markdown・CSS・コンポーネントを保存すると自動で再読み込みされる（サーバーの再起動は不要）。
+- 下書き（`draft: true`）も「下書き」バッジ付きで表示される。
+- 止めるときは `Ctrl + C`。PC を再起動したら再度 `npm run dev`。
+- **検索はこのモードでは動かない**（下記の本番確認で試す）。
+
+デザイン確認のコツ:
+
+- ダーク / ライト: ヘッダーの月・太陽アイコンで切り替え。
+- スマホ表示: ブラウザで `F12` →「デバイス切り替え」（`Ctrl + Shift + M`）で幅を変える。
+- 主な変更箇所: 配色・フォントは `src/styles/global.css` の `@theme`、レイアウト・部品は `src/components/`。
+
+### 検索も含めて本番と同じ状態で見るとき
+
+```bash
+npm run build     # 本番用に全ページ生成＋検索インデックス作成（dist/）
+npm run preview   # http://localhost:4321/the-unobvious/ で確認
+```
+
+本番と同じなので、下書きは表示されません。
+
+### 公開前のチェック
+
+```bash
+npm run check && npm run build
+```
+
+両方成功すれば、`git push` しても GitHub 側のビルドで失敗することはまずありません
+（ジャンル・タグの書き間違いなどもここでエラーになります）。
+
+| やりたいこと | コマンド |
+| --- | --- |
+| 書きながら・デザインしながら見る | `npm run dev` |
+| 検索まで含めて最終確認 | `npm run build` → `npm run preview` |
+| 公開 | `npm run check && npm run build` が通ったら `git push` |
+
 ## ジャンルを追加する
 
 `content/masters/genres.yaml` に1件追加します。コード修正は不要です。
@@ -48,9 +116,56 @@ grep -rn "genre_id: science" content/articles   # 参照している記事を探
 grep -rln "behavioral-economics" content/articles
 ```
 
-## コメント（giscus）を有効にする
+## 感想フォームを設定する
+
+読者の感想・誤りの指摘は Google フォームで受け付けます（無料・アカウント不要で送信可）。
+回答はあなただけが見られ、サイトには公開されません。`src/config.ts` の `FEEDBACK.formUrl` を設定すると、
+各記事の末尾に「感想・ご指摘」欄とフォームへのリンクが表示されます。空の間は表示されません。
+
+### 1. フォームを作る
+
+1. https://forms.google.com で新しいフォームを作る。
+   英日両方の読者が使うので、タイトルや質問は併記がおすすめ（例: 「感想・ご指摘 / Feedback」）。
+2. 質問の例:
+   - **記事 / Article**（記述式・短文）← 記事URLが自動入力される欄
+   - **感想・ご指摘 / Message**（段落・必須）
+   - **お名前 / Name**（任意）
+   - **返信先メール / Email**（任意。返信が必要な人だけ）
+3. 右上の「送信」→ リンクのアイコン → 「URLを短縮」は**オフ**のまま URL をコピーする
+   （`https://docs.google.com/forms/d/e/.../viewform` の形）。
+4. 回答の通知が欲しい場合: 「回答」タブ → ︙ →「新しい回答についてのメール通知を受け取る」。
+
+### 2. 記事URLの自動入力を設定する（任意）
+
+どの記事への感想かが分かるよう、「記事」欄に記事URLを自動入力できます。
+
+1. フォーム編集画面の右上 ︙ →「事前入力した URL を取得」を開く。
+2. 「記事」欄に `test` と入力し、「リンクを取得」→「リンクをコピー」。
+3. コピーしたURLの中の `entry.123456789=test` の `entry.123456789` 部分が質問のIDです。
+
+### 3. サイトに設定する
+
+```ts
+// src/config.ts
+export const FEEDBACK = {
+	formUrl: 'https://docs.google.com/forms/d/e/1FAIpQL.../viewform',
+	articleFieldId: 'entry.123456789', // 自動入力しない場合は ''
+};
+```
+
+`npm run dev` で記事末尾に欄が出ること、リンク先のフォームに記事URLが入っていることを確認して push します。
+
+### 運用のヒント
+
+- 回答はフォームの「回答」タブ、またはスプレッドシート連携で一覧できます。
+- 誤りの指摘を受けて記事を直したら、`updated_at` を更新し、必要なら本文に訂正の注記を入れます。
+- フォームを止めたいときは、フォーム側で「回答を受け付けない」にするか、`formUrl` を空に戻します。
+
+## コメント（giscus）を有効にする（任意）
 
 giscus は GitHub Discussions をコメント欄として使う無料サービスです。
+**コメントするには GitHub アカウントが必要**なため、本サイトでは感想フォームを基本とし、giscus は未設定にしています。
+技術寄りの読者向けに公開コメント欄も欲しくなった場合に、以下の手順で併用できます。
 
 1. GitHub リポジトリ（公開リポジトリである必要があります）で Discussions を有効にする
    - **Settings → General → Features → Discussions** にチェック
@@ -123,6 +238,7 @@ Customize canonical link**）で元記事のURLを必ず指定してください
 | 変更したいこと | 場所 |
 | --- | --- |
 | サイト名・説明・著者・新着件数・関連記事数 | `src/config.ts` |
+| 感想フォーム・giscus | `src/config.ts` の `FEEDBACK` / `GISCUS` |
 | UI の文言 | `src/i18n/ui.ts`（en / ja 両方） |
 | 配色・フォント | `src/styles/global.css` の `@theme` |
 | About ページ | `content/pages/about/{en,ja}.md` |

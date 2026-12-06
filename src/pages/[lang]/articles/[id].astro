@@ -1,5 +1,6 @@
 ---
 import ArticleList from '../../../components/ArticleList.astro';
+import Feedback from '../../../components/Feedback.astro';
 import FormattedDate from '../../../components/FormattedDate.astro';
 import Giscus from '../../../components/Giscus.astro';
 import TagLinks from '../../../components/TagLinks.astro';
@@ -117,6 +118,7 @@ const articleTags = data.tags.flatMap((id) => tags.get(id) ?? []);
 				</section>
 			)
 		}
+		<Feedback lang={lang} articleUrl={new URL(Astro.url.pathname, Astro.site ?? Astro.url).href} />
 		<Giscus lang={lang} articleId={data.article_id} />
 	</div>
 </BaseLayout>

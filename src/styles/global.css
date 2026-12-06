@@ -32,6 +32,8 @@
 	html {
 		@apply bg-paper text-ink antialiased dark:bg-night dark:text-night-ink;
 		color-scheme: light;
+		/* 固定ヘッダー（高さ 4rem）の下に見出しが隠れないようにする（#見出し へのジャンプ時） */
+		scroll-padding-top: 5rem;
 	}
 	html.dark {
 		color-scheme: dark;

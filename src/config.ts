@@ -17,7 +17,32 @@ export const SITE = {
 };
 
 /**
- * giscus（GitHub Discussions を使ったコメント）の設定。
+ * 感想フォーム（Google フォーム）の設定。記事末尾に「感想・ご指摘を送る」リンクを表示する。
+ * formUrl が空の場合は表示されない。設定手順は docs/OPERATIONS.md を参照。
+ */
+export const FEEDBACK = {
+	/** フォームの回答用URL。例: 'https://docs.google.com/forms/d/e/1FAIpQL.../viewform' */
+	formUrl: '',
+	/**
+	 * 記事URLを自動入力する質問のID（任意）。例: 'entry.123456789'
+	 * 空の場合は自動入力しない。
+	 */
+	articleFieldId: '',
+};
+
+/** 記事ごとの感想フォームURL。未設定なら null */
+export function feedbackFormUrl(articleUrl: string): string | null {
+	if (!FEEDBACK.formUrl) return null;
+	if (!FEEDBACK.articleFieldId) return FEEDBACK.formUrl;
+	const url = new URL(FEEDBACK.formUrl);
+	url.searchParams.set('usp', 'pp_url');
+	url.searchParams.set(FEEDBACK.articleFieldId, articleUrl);
+	return url.href;
+}
+
+/**
+ * giscus（GitHub Discussions を使ったコメント）の設定。任意。
+ * 感想フォームと併用できる（コメントには GitHub アカウントが必要）。
  * https://giscus.app で値を取得して設定する。repo / repoId / category / categoryId の
  * いずれかが空の場合、コメント欄は表示されない（サイトは通常どおり動作する）。
  *
